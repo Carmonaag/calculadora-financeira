@@ -1,0 +1,17 @@
+{
+  "name": "calculadora-financeira",
+  "version": "1.0.0",
+  "description": "Calculadora de Independência Financeira",
+  "main": "index.html",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "npx serve ."
+  },
+  "keywords": [
+    "calculadora",
+    "financeira",
+    "independencia"
+  ],
+  "author": "",
+  "license": "ISC"
+}
