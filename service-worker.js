@@ -1,9 +1,10 @@
-const CACHE_NAME = 'calc-financeira-v1';
+const CACHE_NAME = 'calc-financeira-v2';
 const ASSETS_TO_CACHE = [
     '/',
-    '/index-pro.html',
+    '/index.html',
     '/auth.html',
     '/manifest.json',
+    '/src/js/calculator-engine.js',
     '/src/js/app-enhanced.js',
     '/src/js/auth.js',
     '/src/js/supabase-client.js',

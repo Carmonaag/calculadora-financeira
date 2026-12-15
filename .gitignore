@@ -1,3 +1,6 @@
+# Config local (opcional, Supabase)
+src/js/config.js
+
 # Dependencies
 node_modules
 .pnp
