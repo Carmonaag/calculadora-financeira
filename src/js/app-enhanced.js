@@ -209,111 +209,45 @@ const Utils = {
 // ============================================================================
 
 const Calculator = {
-    /**
-     * Calcula valor futuro com juros compostos
-     */
     calculateFutureValue(principal, monthlyContribution, monthlyRate, months) {
-        const futureValuePrincipal = principal * Math.pow(1 + monthlyRate, months);
-        const futureValueContributions = monthlyContribution *
-            ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate);
-
-        return futureValuePrincipal + futureValueContributions;
-    },
-
-    /**
-     * Calcula meta necessária baseado na regra dos 4%
-     */
-    calculateTargetAmount(monthlyExpenses) {
-        return (monthlyExpenses * 12) / 0.04;
-    },
-
-    /**
-     * Calcula renda mensal passiva (regra dos 4%)
-     */
-    calculateMonthlyIncome(totalAmount) {
-        return (totalAmount * 0.04) / 12;
-    },
-
-    /**
-     * Calcula todos os resultados
-     */
-    calculate(inputs) {
-        const {
-            currentAge,
-            retirementAge,
-            monthlyExpenses,
-            currentSavings,
-            monthlyInvestment,
-            expectedReturn,
-            inflationRate,
-            taxRate,
-            annualIncreaseRate = 0 // Novo input
-        } = inputs;
-
-        const years = retirementAge - currentAge;
-        const months = years * 12;
-
-        const monthlyRate = AppState.isPremium ?
-            Math.pow((1 + expectedReturn / 100) / (1 + inflationRate / 100), 1 / 12) - 1 :
-            (expectedReturn / 100) / 12;
-
-        // Simulação Mês a Mês
-        let currentBalance = currentSavings;
-        let currentMonthlyInvestment = monthlyInvestment;
-        let totalInvested = currentSavings;
-        const simulationData = []; // Para gráfico e CSV
-
-        for (let i = 1; i <= months; i++) {
-            const interest = currentBalance * monthlyRate;
-            currentBalance += interest + currentMonthlyInvestment;
-            totalInvested += currentMonthlyInvestment;
-
-            // Aplica aumento anual dos aportes a cada 12 meses
-            if (i % 12 === 0 && AppState.isPremium && annualIncreaseRate > 0) {
-                currentMonthlyInvestment *= (1 + annualIncreaseRate / 100);
-            }
-
-            // Registra dados anuais ou do último mês
-            if (i % 12 === 0 || i === months) {
-                simulationData.push({
-                    month: i,
-                    year: Math.floor(i / 12),
-                    age: currentAge + Math.floor(i / 12),
-                    balance: currentBalance,
-                    invested: totalInvested,
-                    interest: currentBalance - totalInvested,
-                    monthlyInvestment: currentMonthlyInvestment
-                });
-            }
+        if (typeof window !== 'undefined' && window.CalculatorEngine) {
+            return window.CalculatorEngine.calculateFutureValue(principal, monthlyContribution, monthlyRate, months);
         }
+        if (months <= 0) return principal;
+        if (monthlyRate === 0) return principal + monthlyContribution * months;
+        const factor = Math.pow(1 + monthlyRate, months);
+        return principal * factor + monthlyContribution * ((factor - 1) / monthlyRate);
+    },
 
-        const grossFutureValue = currentBalance;
-        const grossInterest = grossFutureValue - totalInvested;
+    calculateTargetAmount(monthlyExpenses) {
+        if (typeof window !== 'undefined' && window.CalculatorEngine) {
+            return window.CalculatorEngine.calculateTargetAmount(monthlyExpenses);
+        }
+        return monthlyExpenses > 0 ? (monthlyExpenses * 12) / 0.04 : 0;
+    },
 
-        // Calculate Tax on Interest
-        const taxAmount = grossInterest > 0 ? grossInterest * (taxRate / 100) : 0;
-        const futureValue = grossFutureValue - taxAmount; // Net Future Value
+    calculateMonthlyIncome(totalAmount) {
+        if (typeof window !== 'undefined' && window.CalculatorEngine) {
+            return window.CalculatorEngine.calculateMonthlyIncome(totalAmount);
+        }
+        return totalAmount > 0 ? (totalAmount * 0.04) / 12 : 0;
+    },
 
-        const targetAmount = this.calculateTargetAmount(monthlyExpenses);
-        const monthlyIncome = this.calculateMonthlyIncome(futureValue);
+    calculate(inputs) {
+        if (typeof window !== 'undefined' && window.CalculatorEngine) {
+            return window.CalculatorEngine.calculate(inputs, AppState.isPremium);
+        }
+        throw new Error('CalculatorEngine não carregada.');
+    },
 
-        const interest = futureValue - totalInvested; // Net Interest
-        const goalPercentage = Math.min((futureValue / targetAmount) * 100, 100);
-        const willReachGoal = futureValue >= targetAmount;
-
+    compareScenarios(inputs) {
+        if (typeof window !== 'undefined' && window.CalculatorEngine) {
+            return window.CalculatorEngine.compareScenarios(inputs, AppState.isPremium);
+        }
         return {
-            futureValue,
-            grossFutureValue,
-            targetAmount,
-            monthlyIncome,
-            totalInvested,
-            interest,
-            goalPercentage,
-            willReachGoal,
-            years,
-            months,
-            monthlyRate,
-            simulationData // Dados detalhados
+            conservative: this.calculate({ ...inputs, expectedReturn: Math.max(0, (inputs.expectedReturn || 0) - 2) }),
+            base: this.calculate(inputs),
+            optimistic: this.calculate({ ...inputs, expectedReturn: (inputs.expectedReturn || 0) + 2 })
         };
     },
 

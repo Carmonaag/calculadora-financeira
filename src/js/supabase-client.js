@@ -1,13 +1,13 @@
-// Supabase Configuration
-// ⚠️ REPLACE WITH YOUR PROJECT KEYS ⚠️
-const SUPABASE_URL = 'https://ccmlvmwtqlxczuhjsyno.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_G32LuNSmFiBZ3Jb6CE2KxA_OVOWlvZY';
+// Supabase Configuration (carregada de window.APP_CONFIG em src/js/config.js)
+const appConfig = (typeof window !== 'undefined' && window.APP_CONFIG) ? window.APP_CONFIG : {};
+const SUPABASE_URL = appConfig.SUPABASE_URL || '';
+const SUPABASE_KEY = appConfig.SUPABASE_KEY || '';
 
-// Initialize Client
-let supabase;
+let supabase = null;
 
-// Check if the library is loaded via CDN (usually exposes 'supabase' global)
-if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
+if (!SUPABASE_URL || !SUPABASE_KEY) {
+    console.info('ℹ️ Supabase não configurado; operando em modo local (localStorage).');
+} else if (typeof window !== 'undefined' && typeof window.supabase !== 'undefined' && window.supabase.createClient) {
     try {
         supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         console.log('✅ Supabase initialized');
@@ -15,7 +15,6 @@ if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
         console.error('❌ Failed to initialize Supabase:', error);
     }
 } else if (typeof createClient !== 'undefined') {
-    // Fallback if defined globally
     try {
         supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
         console.log('✅ Supabase initialized');
@@ -27,54 +26,34 @@ if (typeof window.supabase !== 'undefined' && window.supabase.createClient) {
 }
 
 const SupabaseService = {
-    /**
-     * Login with Email and Password
-     */
-    async login(email, password) {
-        if (!supabase) return { error: { message: 'Supabase not initialized' } };
-        return await supabase.auth.signInWithPassword({
-            email,
-            password
-        });
+    isConfigured() {
+        return Boolean(supabase);
     },
 
-    /**
-     * Register new user
-     */
+    async login(email, password) {
+        if (!supabase) return { error: { message: 'Supabase not initialized' } };
+        return await supabase.auth.signInWithPassword({ email, password });
+    },
+
     async register(email, password, name) {
         if (!supabase) return { error: { message: 'Supabase not initialized' } };
         return await supabase.auth.signUp({
             email,
             password,
-            options: {
-                data: {
-                    full_name: name
-                }
-            }
+            options: { data: { full_name: name } }
         });
     },
 
-    /**
-     * Login with OAuth Provider (Google, GitHub)
-     */
     async loginWithProvider(provider) {
         if (!supabase) return { error: { message: 'Supabase not initialized' } };
-        return await supabase.auth.signInWithOAuth({
-            provider
-        });
+        return await supabase.auth.signInWithOAuth({ provider });
     },
 
-    /**
-     * Get Current Session
-     */
     async getSession() {
         if (!supabase) return { data: { session: null } };
         return await supabase.auth.getSession();
     },
 
-    /**
-     * Logout
-     */
     async logout() {
         if (!supabase) return;
         return await supabase.auth.signOut();

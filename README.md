@@ -43,10 +43,11 @@
 ## 🚀 Como Usar
 
 ### Opção 1: Uso Direto
-1. Abra o arquivo `index-pro.html` no navegador
-2. Preencha seus dados financeiros
-3. Clique em "Calcular Minha Independência"
-4. Visualize os resultados!
+1. Abra o arquivo `index.html` no navegador
+2. *(Opcional)* Copie `src/js/config.example.js` para `src/js/config.js` e informe `SUPABASE_URL` e `SUPABASE_KEY` se quiser habilitar login em nuvem
+3. Preencha seus dados financeiros
+4. Clique em "Calcular Minha Independência"
+5. Visualize os resultados!
 
 ### Opção 2: Servidor Local
 ```bash
@@ -60,7 +61,7 @@ npm start
 php -S localhost:8000
 ```
 
-Acesse: `http://localhost:3000/index-pro.html` (com npm start) ou `http://localhost:8000/index-pro.html`
+Acesse: `http://localhost:3000/index.html` (com npm start) ou `http://localhost:8000/index.html`
 
 ## 📊 Como Funciona
 
@@ -99,21 +100,23 @@ Meta = (Gastos Mensais × 12) / 0.04
 ## 📁 Estrutura do Projeto
 
 ```
-Calculadora/
-├── index-pro.html          # Página principal (USAR ESTE ARQUIVO)
-├── auth.html               # Página de autenticação
-├── manifest.json           # Configuração PWA
-├── service-worker.js       # Cache offline
+calculadora-financeira/
+├── index.html                # Página principal
+├── auth.html                 # Página de autenticação
+├── manifest.json             # Configuração PWA
+├── service-worker.js         # Cache offline
+├── LICENSE                   # Licença MIT
 ├── src/
 │   └── js/
-│       ├── app-enhanced.js # Lógica principal da calculadora
-│       ├── auth.js         # Lógica de autenticação
-│       └── supabase-client.js # Cliente Supabase
-├── .gitignore             # Arquivos ignorados pelo Git
-└── README.md              # Este arquivo
+│       ├── calculator-engine.js # Engine pura de cálculos e cenários
+│       ├── app-enhanced.js      # Controlador da calculadora
+│       ├── auth.js              # Lógica de autenticação
+│       ├── config.example.js    # Modelo opcional de config Supabase
+│       └── supabase-client.js   # Cliente Supabase
+├── tests/
+│   └── calculator-engine.test.js # Testes automatizados (node:test)
+└── README.md
 ```
-
-> **Nota**: Use `index-pro.html` como arquivo principal. O arquivo `index.html` (se existir) é uma versão antiga e pode estar incompleto.
 
 ## 🎨 Personalização
 
@@ -233,7 +236,7 @@ Contribuições são bem-vindas! Para contribuir:
 
 ## 🐛 Bugs Conhecidos
 
-Nenhum bug conhecido no momento. Reporte bugs na seção [Issues](https://github.com/seu-usuario/calculadora/issues).
+Nenhum bug conhecido no momento. Reporte bugs na seção [Issues](https://github.com/Carmonaag/calculadora-financeira/issues).
 
 ## 📄 Licença
 

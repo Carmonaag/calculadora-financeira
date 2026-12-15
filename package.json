@@ -1,10 +1,10 @@
 {
   "name": "calculadora-financeira",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Calculadora de Independência Financeira",
   "main": "index.html",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test tests/*.test.js",
     "start": "npx serve ."
   },
   "keywords": [
@@ -12,6 +12,6 @@
     "financeira",
     "independencia"
   ],
-  "author": "",
-  "license": "ISC"
+  "author": "André Garcia Carmona",
+  "license": "MIT"
 }
