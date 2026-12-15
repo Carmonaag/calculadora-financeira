@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "fix/**"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  check-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check JS syntax
+        run: |
+          node --check src/js/app-enhanced.js
+          node --check src/js/auth.js
+          node --check src/js/calculator-engine.js
+          node --check src/js/config.example.js
+          node --check src/js/supabase-client.js
+          node --check service-worker.js
+      - name: Validate JSON files
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('manifest.json', 'utf8')); JSON.parse(require('fs').readFileSync('package.json', 'utf8'));"
+      - name: Run unit tests
+        run: npm test
